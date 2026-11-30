@@ -119,16 +119,15 @@
         <li>
           <b>Installe Dooka</b>
           <div class="os only-android">
-            <p>Sur Android, en téléchargement direct ou par le test fermé de Google Play.</p>
+            <p>Sur Android, Dooka est sur Google Play.</p>
             <div class="cta">
-              <a class="btn btn-light" href="https://github.com/TeamDooka/dooka/releases/latest/download/dooka.apk"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Télécharger pour Android</a>
-              <a class="btn btn-ghost" href="https://play.google.com/apps/testing/fr.dooka.app">Google Play · test fermé<svg class="i" aria-hidden="true"><use href="#i-chev-r"/></svg></a>
+              <a class="btn btn-light" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Google Play</a>
             </div>
           </div>
           <div class="os only-ios">
-            <p>Sur iPhone, l'app est en test, sur invitation&#8239;: écris-nous pour en recevoir une.</p>
+            <p>Sur iPhone, Dooka est sur l'App Store.</p>
             <div class="cta">
-              <a class="btn btn-ghost" href="mailto:contact@dooka.fr?subject=Invitation%20Dooka%20sur%20iPhone"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>Demander une invitation</a>
+              <a class="btn btn-light" href="https://apps.apple.com/fr/app/id6800086056"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>App Store</a>
             </div>
           </div>
         </li>
@@ -178,7 +177,7 @@
   root.classList.add('js');
   if (/[?&]still\b/.test(search)) root.classList.add('still');
 
-  // L'appareil décide de ce qu'on propose : un APK n'a rien à faire sur
+  // L'appareil décide de ce qu'on propose : Google Play n'a rien à faire sur
   // un iPhone, et « Ouvrir dans Dooka » rien sur un ordinateur. Sans
   // certitude, on montre tout. `?os=ios|android|desktop` force le choix,
   // pour les captures de recette.
