@@ -79,6 +79,14 @@
       <p class="lede" id="lede-code" hidden><strong>Un pote t'invite dans son groupe.</strong> Avec ce code, tu y entres directement, sans attendre qu'on te valide.</p>
     </section>
 
+    <!-- Le lien envoyé à un invité : /amis/table/<code>. -->
+    <section id="head-table" class="rv" hidden>
+      <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Ta soirée entre amis</span>
+      <h1>Ta soirée t'attend sur Dooka.</h1>
+      <p class="lede"><strong>Un pote a noté votre soirée.</strong> Crée ton compte, puis rouvre ce lien&#8239;: elle passe dans ton carnet, avec tes tickets.</p>
+      <p class="only-mobile"><a class="btn btn-light btn-lg btn-block" id="open-table" href="#installer">Ouvrir dans Dooka<svg class="i" aria-hidden="true"><use href="#i-open"/></svg></a></p>
+    </section>
+
     <section id="head-nocode" class="rv" hidden>
       <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Invitation à un groupe</span>
       <h1>Il manque le code du groupe.</h1>
@@ -136,8 +144,8 @@
           <p>Avec Google, ou avec une adresse e-mail et un mot de passe. Dooka est réservée aux majeurs.</p>
         </li>
         <li>
-          <b>Rejoins le groupe</b>
-          <p>Rouvre ce lien depuis le message reçu, ou tape <span id="code-inline">le code</span> dans <span class="path"><span>Sessions ›</span> <span>Mes groupes ›</span> <span>Rejoindre</span></span>. Tu fais partie du groupe aussitôt.</p>
+          <b id="step3-t">Rejoins le groupe</b>
+          <p id="step3">Rouvre ce lien depuis le message reçu, ou tape <span id="code-inline">le code</span> dans <span class="path"><span>Sessions ›</span> <span>Mes groupes ›</span> <span>Rejoindre</span></span>. Tu fais partie du groupe aussitôt.</p>
         </li>
       </ol>
     </section>
@@ -200,6 +208,19 @@
   var code = fromPath ? fromPath[1] : fromQuery ? fromQuery[1] : null;
   var isJoin = /^\/join-group(\/|$)/.test(path);
 
+  // Le lien d'un invité (extraireCodeInvite, même fichier de l'app). Le code
+  // ne se tape pas : il n'est pas affiché, seul le lien compte.
+  var table = path.match(/^\/amis\/table\/([A-Za-z0-9]{16,64})\/?$/);
+  if (table) {
+    $('head-invite').hidden = true;
+    $('head-table').hidden = false;
+    $('step3-t').textContent = 'Retrouve ta soirée';
+    $('step3').textContent = 'Rouvre ce lien depuis le message reçu, et confirme que c\'était toi. Il marche une seule fois, pendant 30 jours.';
+    document.title = 'Ta soirée · Dooka';
+    ouvrirAvec($('open-table'), 'amis/table/' + table[1]);
+    return;
+  }
+
   if (!code && !isJoin) {
     $('head-invite').hidden = true;
     $('head-404').hidden = false;
@@ -260,33 +281,7 @@
     }
   });
 
-  // ---- Ouvrir l'app ----
-  // Android : un lien intent:// ouvre fr.dooka.app s'il est installé, et
-  // renvoie sinon vers les étapes d'installation de cette même page.
-  // Ailleurs, le schéma dooka:// : il ne dépend d'aucune vérification de
-  // domaine, c'est tout son intérêt ici.
-  var open = $('open');
-  var here = window.location.href.split('#')[0];
-  if (android) {
-    open.href = 'intent://join-group/' + code +
-      '#Intent;scheme=dooka;package=fr.dooka.app;S.browser_fallback_url=' +
-      encodeURIComponent(here + '#installer') + ';end';
-  } else {
-    open.href = 'dooka://join-group/' + code;
-    // Sans l'app, iOS affiche une erreur et la page reste là : on descend
-    // alors aux étapes d'installation. Si l'app s'ouvre, la page passe en
-    // arrière-plan et le minuteur tombe.
-    open.addEventListener('click', function () {
-      var t = setTimeout(function () {
-        if (document.visibilityState === 'visible') {
-          $('installer').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 1600);
-      var cancel = function () { clearTimeout(t); };
-      document.addEventListener('visibilitychange', cancel, { once: true });
-      window.addEventListener('pagehide', cancel, { once: true });
-    });
-  }
+  ouvrirAvec($('open'), 'join-group/' + code);
 
   // ---- QR code, sur ordinateur seulement ----
   // La bibliothèque ne se charge que là, avec son empreinte : sur un
@@ -317,6 +312,35 @@
       } catch (e) { /* la phrase de repli reste affichée */ }
     };
     document.head.appendChild(s);
+  }
+
+  // ---- Ouvrir l'app ----
+  // Android : un lien intent:// ouvre fr.dooka.app s'il est installé, et
+  // renvoie sinon vers les étapes d'installation de cette même page.
+  // Ailleurs, le schéma dooka:// : il ne dépend d'aucune vérification de
+  // domaine, c'est tout son intérêt ici.
+  function ouvrirAvec(open, chemin) {
+    var here = window.location.href.split('#')[0];
+    if (android) {
+      open.href = 'intent://' + chemin +
+        '#Intent;scheme=dooka;package=fr.dooka.app;S.browser_fallback_url=' +
+        encodeURIComponent(here + '#installer') + ';end';
+      return;
+    }
+    open.href = 'dooka://' + chemin;
+    // Sans l'app, iOS affiche une erreur et la page reste là : on descend
+    // alors aux étapes d'installation. Si l'app s'ouvre, la page passe en
+    // arrière-plan et le minuteur tombe.
+    open.addEventListener('click', function () {
+      var t = setTimeout(function () {
+        if (document.visibilityState === 'visible') {
+          $('installer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 1600);
+      var cancel = function () { clearTimeout(t); };
+      document.addEventListener('visibilitychange', cancel, { once: true });
+      window.addEventListener('pagehide', cancel, { once: true });
+    });
   }
 })();
 </script>
