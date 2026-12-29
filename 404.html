@@ -79,7 +79,7 @@
       <p class="lede" id="lede-code" hidden><strong>Un pote t'invite dans son groupe.</strong> Avec ce code, tu y entres directement, sans attendre qu'on te valide.</p>
     </section>
 
-    <!-- Le lien envoyé à un invité : /amis/table/<code>. -->
+    <!-- Le lien envoyé aux invités d'une session : /amis/table/<code>. -->
     <section id="head-table" class="rv" hidden>
       <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Ta soirée entre amis</span>
       <h1>Ta soirée t'attend sur Dooka.</h1>
@@ -208,14 +208,14 @@
   var code = fromPath ? fromPath[1] : fromQuery ? fromQuery[1] : null;
   var isJoin = /^\/join-group(\/|$)/.test(path);
 
-  // Le lien d'un invité (extraireCodeInvite, même fichier de l'app). Le code
+  // Le lien des invités (extraireCodeInvite, même fichier de l'app). Le code
   // ne se tape pas : il n'est pas affiché, seul le lien compte.
   var table = path.match(/^\/amis\/table\/([A-Za-z0-9]{16,64})\/?$/);
   if (table) {
     $('head-invite').hidden = true;
     $('head-table').hidden = false;
     $('step3-t').textContent = 'Retrouve ta soirée';
-    $('step3').textContent = 'Rouvre ce lien depuis le message reçu, et confirme que c\'était toi. Il marche une seule fois, pendant 30 jours.';
+    $('step3').textContent = 'Rouvre ce lien depuis le message reçu, et choisis ton nom. Il marche pendant 30 jours.';
     document.title = 'Ta soirée · Dooka';
     ouvrirAvec($('open-table'), 'amis/table/' + table[1]);
     return;
